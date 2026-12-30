@@ -1,0 +1,53 @@
+name: Agenda
+options:
+  bundleIdPrefix: com.tonitoledo
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: es
+
+packages:
+  AgendaCore:
+    path: AgendaCore
+
+targets:
+  Agenda:
+    type: application
+    platform: iOS
+    sources:
+      - path: Agenda
+    dependencies:
+      - package: AgendaCore
+        product: AgendaCore
+    info:
+      path: Soporte/Info.plist
+      properties:
+        CFBundleDisplayName: Agenda
+        CFBundleDevelopmentRegion: es
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIBackgroundModes:
+          - fetch
+        BGTaskSchedulerPermittedIdentifiers:
+          - com.tonitoledo.agenda.refresco
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.tonitoledo.agenda
+        PRODUCT_NAME: Agenda
+        MARKETING_VERSION: "1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_PREVIEWS: NO
+
+schemes:
+  Agenda:
+    build:
+      targets:
+        Agenda: all

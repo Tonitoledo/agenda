@@ -1,0 +1,51 @@
+name: Compilar la app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Versión de Xcode
+        run: xcodebuild -version
+
+      - name: Pruebas de la lógica (fechas, repeticiones y avisos)
+        run: swift test --package-path AgendaCore
+
+      - name: Generar el proyecto de Xcode
+        run: |
+          brew install xcodegen
+          mkdir -p Soporte
+          xcodegen generate
+
+      - name: Compilar (sin firmar)
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project Agenda.xcodeproj \
+            -scheme Agenda \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            > build.log 2>&1 || { grep -E "error:|warning: .*(deprecated|unavailable)" build.log | head -80; tail -40 build.log; exit 1; }
+          tail -5 build.log
+
+      - name: Empaquetar Agenda.ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Agenda.app Payload/
+          zip -qry Agenda.ipa Payload
+          ls -lh Agenda.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Agenda-ipa
+          path: Agenda.ipa
+          retention-days: 30
